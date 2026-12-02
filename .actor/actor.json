@@ -1,0 +1,13 @@
+{
+  "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+  "actorSpecification": 1,
+  "name": "askcrawl-ai-answers",
+  "title": "AI Answers: ChatGPT, Perplexity, Gemini, AI Overviews (AskCrawl)",
+  "description": "Ask ChatGPT, Perplexity, Gemini, Google AI Overviews and AI Mode, Copilot, DeepSeek, Doubao and more your questions, repeat them, and get every answer with its sources as a dataset row. Uses your own AskCrawl API key.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "inputSchema": "./input_schema.json",
+  "outputSchema": "./output_schema.json",
+  "storages": { "dataset": "./dataset_schema.json" },
+  "dockerfile": "../Dockerfile"
+}

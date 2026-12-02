@@ -1,0 +1,176 @@
+{
+  "$schema": "https://apify.com/schemas/v1/input.ide.json",
+  "title": "AskCrawl AI answers",
+  "description": "Ask AI platforms your questions through AskCrawl and get every answer, with its sources, as a dataset row. Answers are charged to your own AskCrawl balance; the Actor adds no fee.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "apiKey": {
+      "title": "AskCrawl API key",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Your own AskCrawl key (starts with ac_). Create one at https://www.askcrawl.com/console/keys/. Answers are charged to your AskCrawl balance."
+    },
+    "prompts": {
+      "title": "Prompts",
+      "type": "array",
+      "editor": "stringList",
+      "description": "The questions to ask, one per line (up to 100).",
+      "prefill": [
+        "best crm for small business"
+      ]
+    },
+    "engines": {
+      "title": "AI platforms",
+      "type": "array",
+      "editor": "select",
+      "description": "Where to ask. The price is per answer. Up to 500 answers per run (prompts × platforms × samples).",
+      "items": {
+        "type": "string",
+        "enum": [
+          "chatgpt.web",
+          "gemini.web",
+          "perplexity.web",
+          "perplexity.api",
+          "claude.api",
+          "copilot.web",
+          "meta_ai.web",
+          "google.ai_overview",
+          "google.ai_mode",
+          "bing.copilot_search",
+          "naver.ai_briefing",
+          "naver.ai_tab",
+          "amazon.assistant",
+          "deepseek.api",
+          "doubao.web",
+          "yuanbao.web",
+          "qwen.web",
+          "ernie.web",
+          "zhipu.web",
+          "metaso.web",
+          "afu.web",
+          "baidu.ai_search",
+          "quark.search",
+          "quark.chat",
+          "douyin.ai_search",
+          "xiaohongshu.diandian",
+          "doubao.app",
+          "yuanbao.app",
+          "qwen.app",
+          "deepseek.app",
+          "ernie.app",
+          "xiaohongshu.diandian_app"
+        ],
+        "enumTitles": [
+          "ChatGPT (chatgpt.web) – $0.0018",
+          "Gemini (gemini.web) – $0.00225",
+          "Perplexity (perplexity.web) – $0.0032",
+          "Perplexity Sonar API (perplexity.api) – $0.0092",
+          "Claude API with web search (claude.api) – $0.0189",
+          "Microsoft Copilot (copilot.web) – $0.00415",
+          "Meta AI (meta_ai.web) – $0.00375",
+          "Google AI Overviews (google.ai_overview) – $0.0016",
+          "Google AI Mode (google.ai_mode) – $0.0031",
+          "Bing Copilot Search (bing.copilot_search) – $0.0013",
+          "Naver AI Briefing (naver.ai_briefing) – $0.0021",
+          "Naver AI Tab (naver.ai_tab) – $0.0021",
+          "Amazon Rufus / Alexa for Shopping (amazon.assistant) – $0.0113",
+          "DeepSeek (deepseek.api) – $0.0064",
+          "Doubao Web (doubao.web) – $0.0191",
+          "Tencent Yuanbao Web (yuanbao.web) – $0.0191",
+          "Qwen Web (qwen.web) – $0.00625",
+          "ERNIE (Wenxin) Web (ernie.web) – $0.0021",
+          "Zhipu GLM (zhipu.web) – $0.0634",
+          "Metaso (metaso.web) – $0.0634",
+          "Ant Afu (afu.web) – $0.0221",
+          "Baidu AI Search (baidu.ai_search) – $0.00625",
+          "Quark AI Search (quark.search) – $0.0191",
+          "Quark Chat (quark.chat) – $0.0191",
+          "Douyin AI Search (douyin.ai_search) – $0.0253",
+          "Xiaohongshu Diandian (xiaohongshu.diandian) – $0.1057",
+          "Doubao App (doubao.app) – $0.0191",
+          "Tencent Yuanbao App (yuanbao.app) – $0.0191",
+          "Qwen App (qwen.app) – $0.0191",
+          "DeepSeek App (deepseek.app) – $0.0221",
+          "ERNIE (Wenxin) App (ernie.app) – $0.0221",
+          "Xiaohongshu Diandian App (xiaohongshu.diandian_app) – $0.2113"
+        ]
+      },
+      "prefill": [
+        "perplexity.api"
+      ]
+    },
+    "samples": {
+      "title": "Samples per prompt",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 1,
+      "description": "How many times to ask each prompt on each platform. Answers vary, so repeat to measure how often a brand comes up."
+    },
+    "maxPrice": {
+      "title": "Most you will pay (USD)",
+      "type": "string",
+      "editor": "textfield",
+      "pattern": "^\\d{1,9}(\\.\\d{1,6})?$",
+      "prefill": "0.10",
+      "description": "A ceiling, for example 0.50. If the job could cost more, nothing is submitted and nothing is charged. The run log shows the free quote first."
+    },
+    "country": {
+      "title": "Country",
+      "type": "string",
+      "editor": "textfield",
+      "pattern": "^[A-Z]{2}$",
+      "description": "Optional two-letter country code, such as GB. Only countries every chosen platform supports are accepted (see https://www.askcrawl.com/engines/)."
+    },
+    "tier": {
+      "title": "Tier",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "basic",
+        "full"
+      ],
+      "enumTitles": [
+        "Basic",
+        "Full (more fields, where offered)"
+      ],
+      "default": "basic"
+    },
+    "screenshot": {
+      "title": "Screenshot",
+      "type": "boolean",
+      "default": false,
+      "description": "Charged extra, and only when a screenshot is captured."
+    },
+    "thinking": {
+      "title": "Thinking mode",
+      "type": "boolean",
+      "default": false,
+      "description": "Charged extra, and only when it was used."
+    },
+    "brands": {
+      "title": "Brands to track",
+      "type": "array",
+      "editor": "json",
+      "description": "Optional, free. Yours and your competitors', e.g. [{\"brand\": \"HubSpot\", \"domains\": [\"hubspot.com\"]}, {\"brand\": \"Zoho\"}]. Each answer then lists which of them it mentions, in what order, and whether it cites their domains."
+    },
+    "maxWaitMinutes": {
+      "title": "Wait for answers (minutes)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 1440,
+      "default": 60,
+      "description": "Most platforms answer within minutes. Answers still pending after this are left out; the job keeps running and its ID is saved in OUTPUT."
+    }
+  },
+  "required": [
+    "apiKey",
+    "prompts",
+    "engines",
+    "maxPrice"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://apify.com/schemas/v1/dataset.ide.json",
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Answers",
+      "transformation": { "fields": ["engine", "prompt", "sample", "status", "search_triggered", "text", "citations", "conditions", "evidence"] },
+      "display": {
+        "component": "table",
+        "properties": {
+          "engine": { "label": "Platform", "format": "text" },
+          "prompt": { "label": "Prompt", "format": "text" },
+          "sample": { "label": "Sample", "format": "object" },
+          "status": { "label": "Status", "format": "text" },
+          "search_triggered": { "label": "Searched", "format": "boolean" },
+          "text": { "label": "Answer", "format": "text" },
+          "citations": { "label": "Sources", "format": "array" },
+          "conditions": { "label": "Conditions", "format": "object" },
+          "evidence": { "label": "Evidence", "format": "object" }
+        }
+      }
+    }
+  }
+}
