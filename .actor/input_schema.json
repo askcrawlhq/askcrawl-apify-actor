@@ -135,7 +135,8 @@
         "Basic",
         "Full (more fields, where offered)"
       ],
-      "default": "basic"
+      "default": "basic",
+      "description": "The full tier returns more fields where a platform offers one, at the full-tier price listed with that platform. Platforms without a full tier use basic."
     },
     "screenshot": {
       "title": "Screenshot",
