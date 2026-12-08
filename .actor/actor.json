@@ -3,11 +3,13 @@
   "actorSpecification": 1,
   "name": "askcrawl-ai-answers",
   "title": "AI Answers: ChatGPT, Perplexity, Gemini, AI Overviews",
-  "description": "Ask ChatGPT, Perplexity, Gemini, Google AI Overviews and AI Mode, Copilot, DeepSeek, Doubao and more your questions, repeat them, and get every answer with its sources as a dataset row. Uses your own AskCrawl API key.",
+  "description": "Get ChatGPT, Perplexity, Google AI Overview, Doubao and DeepSeek answers with sources and search queries as JSON. Official client for the hosted AskCrawl API; try it free without a key.",
   "version": "0.1",
   "buildTag": "latest",
   "inputSchema": "./input_schema.json",
   "outputSchema": "./output_schema.json",
-  "storages": { "dataset": "./dataset_schema.json" },
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
   "dockerfile": "../Dockerfile"
 }

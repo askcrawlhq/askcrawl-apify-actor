@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { micros, requestOf, run } from "../src/run.js";
+import { DEMO_KEY, micros, requestOf, run } from "../src/run.js";
 
 const INPUT = { apiKey: "ac_test", prompts: ["best crm", " best crm ", ""], engines: ["perplexity.api", "chatgpt.web"], samples: 2, maxPrice: "0.05" };
 const job = (pending, extra = {}) => ({ id: "job_1", status: pending ? "running" : "completed", total: 4, max_charge: "0.0104", charged: pending ? "0" : "0.0084", counts: { answered: 4 - pending, no_answer: 0, refused: 0, failed: 0, pending }, retry_after_seconds: pending ? 7 : null, ...extra });
@@ -56,7 +56,7 @@ test("quote, submit with the ceiling, wait, then push every finished answer", as
   // Failed answers are records too: they go into the dataset, marked failed.
   assert.deepEqual(t.pushed.map((each) => [each.id, each.status]), [["a1", "answered"], ["a2", "failed"], ["a3", "answered"], ["a4", "no_answer"]]);
   assert.equal(t.api.calls.filter((each) => each.key === "GET /v1/answers")[1].url.searchParams.get("cursor"), "c2");
-  assert.deepEqual(t.stored.OUTPUT, { job_id: "job_1", status: "completed", counts: job(0).counts, charged: "0.0084", answers_in_dataset: 4 });
+  assert.deepEqual(t.stored.OUTPUT, { job_id: "job_1", status: "completed", counts: job(0).counts, charged: "0.0084", answers_in_dataset: 4, demo: false });
   assert.match(t.logs[0], /Quote \(free\): 4 answers, at most \$0\.0104/);
 });
 
@@ -121,7 +121,7 @@ test("API errors reach the user with their code; nothing is retried that could c
 });
 
 test("input problems are explained before any request", () => {
-  assert.throws(() => requestOf({}), /API key.*at least one prompt.*at least one AI platform.*Most you will pay/);
+  assert.throws(() => requestOf({}), /at least one prompt.*at least one AI platform.*Most you will pay/);
   assert.throws(() => requestOf({ ...INPUT, maxPrice: "1,5" }), /Most you will pay/);
   const { body } = requestOf({ ...INPUT, country: "GB", tier: "full", screenshot: true, thinking: false, brands: [{ brand: "HubSpot" }] });
   assert.deepEqual(body, { prompts: ["best crm"], engines: ["perplexity.api", "chatgpt.web"], samples: 2, country: "GB", tier: "full", screenshot: true, brands: [{ brand: "HubSpot" }] });
@@ -134,10 +134,28 @@ test("amounts are compared exactly", () => {
   assert.equal(micros("0.30"), micros("0.3"));
 });
 
+test("without a key the public demo key is used; with one, it is used as given", () => {
+  assert.deepEqual([requestOf({ ...INPUT, apiKey: undefined }).apiKey, requestOf({ ...INPUT, apiKey: "  " }).demo], [DEMO_KEY, true]);
+  assert.deepEqual([requestOf(INPUT).apiKey, requestOf(INPUT).demo], ["ac_test", false]);
+});
+
+test("a demo run says so and records that nothing was charged", async () => {
+  const t = harness({
+    "POST /v1/answers/quote": [[200, { code: "ok", data: { item: { answers: 1, max_charge: "0", currency: "USD", engines: [] } } }]],
+    "POST /v1/answers": [[202, { code: "ok", data: { item: job(0, { charged: "0" }) } }]],
+    "GET /v1/jobs/job_1": [[200, { code: "ok", data: { item: job(0, { charged: "0" }) } }]],
+    "GET /v1/answers": [[200, { code: "ok", data: { items: [answer("a1")] }, page: { next_cursor: null } }]],
+  }, { input: { ...INPUT, apiKey: "" } });
+  await t.go();
+  assert.equal(t.api.calls[0].headers.Authorization, `Bearer ${DEMO_KEY}`);
+  assert.match(t.logs[0], /public demo key/);
+  assert.equal(t.stored.OUTPUT.demo, true);
+});
+
 test("the input form asks for a secret key, prompts, platforms and a ceiling", () => {
   const schema = JSON.parse(readFileSync(new URL("../.actor/input_schema.json", import.meta.url), "utf8"));
   assert.equal(schema.properties.apiKey.isSecret, true);
-  assert.deepEqual(schema.required, ["apiKey", "prompts", "engines", "maxPrice"]);
+  assert.deepEqual(schema.required, ["prompts", "engines", "maxPrice"]);
   const engines = schema.properties.engines.items;
   assert.equal(engines.enum.length, engines.enumTitles.length);
   assert.ok(engines.enum.includes("chatgpt.web"));

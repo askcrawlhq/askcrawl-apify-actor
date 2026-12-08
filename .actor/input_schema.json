@@ -10,7 +10,7 @@
       "type": "string",
       "editor": "textfield",
       "isSecret": true,
-      "description": "Your own AskCrawl key (starts with ac_). Create one at https://www.askcrawl.com/console/keys/. Answers are charged to your AskCrawl balance."
+      "description": "Your own AskCrawl key (starts with ac_). Create one at https://www.askcrawl.com/console/keys/. Answers are charged to your AskCrawl balance. Leave it empty to try the Actor with the public demo key: you get saved sample answers (one per platform) and nothing is charged."
     },
     "prompts": {
       "title": "Prompts",
@@ -171,7 +171,6 @@
     }
   },
   "required": [
-    "apiKey",
     "prompts",
     "engines",
     "maxPrice"

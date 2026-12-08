@@ -4,6 +4,9 @@
 import { randomUUID } from "node:crypto";
 
 export const API = "https://api.askcrawl.com";
+// Public demo key: returns one finished job of saved real answers (one per open platform), collects nothing and charges nothing.
+// Used when no key is given, so the Actor can be tried, and tested by Apify, without signing up.
+export const DEMO_KEY = "ac_DEMO-public-samples-no-charge";
 // The API can hold its reply up to 50 seconds (wait). Fast platforms finish within it; the rest are polled.
 const HOLD_SECONDS = 30;
 const MAX_RETRIES = 4;
@@ -29,7 +32,6 @@ export function micros(amount) {
 /** Checks the input and turns it into the request body. Throws an Error whose message is meant for the user. */
 export function requestOf(input) {
   const problems = [];
-  if (typeof input.apiKey !== "string" || !input.apiKey.trim()) problems.push("Fill in your AskCrawl API key (https://www.askcrawl.com/console/keys/).");
   const prompts = [...new Set((input.prompts ?? []).map((each) => String(each).trim()).filter(Boolean))];
   if (prompts.length === 0) problems.push("Add at least one prompt.");
   const engines = [...new Set(input.engines ?? [])];
@@ -42,7 +44,8 @@ export function requestOf(input) {
   if (input.screenshot) body.screenshot = true;
   if (input.thinking) body.thinking = true;
   if (Array.isArray(input.brands) && input.brands.length) body.brands = input.brands;
-  return { apiKey: input.apiKey.trim(), body, maxPrice: String(input.maxPrice).trim(), maxWaitMinutes: input.maxWaitMinutes ?? 60 };
+  const apiKey = typeof input.apiKey === "string" ? input.apiKey.trim() : "";
+  return { apiKey: apiKey || DEMO_KEY, demo: !apiKey, body, maxPrice: String(input.maxPrice).trim(), maxWaitMinutes: input.maxWaitMinutes ?? 60 };
 }
 
 /**
@@ -84,15 +87,17 @@ export function client({ apiKey, fetch, sleep, baseUrl = API }) {
  * answers already in the dataset aren't pushed twice. The Idempotency-Key comes from the run ID for the same reason.
  */
 export async function run({ input, fetch, sleep, log, pushData, setValue, setStatus = async () => {}, state = {}, runId, baseUrl, now = Date.now }) {
-  const { apiKey, body, maxPrice, maxWaitMinutes } = requestOf(input ?? {});
+  const { apiKey, demo, body, maxPrice, maxWaitMinutes } = requestOf(input ?? {});
   const request = client({ apiKey, fetch, sleep, baseUrl });
+  if (demo) log.info("No API key given, so this run uses the public demo key: it returns saved sample answers (one per platform, whatever you asked) and charges nothing. Add your own key from https://www.askcrawl.com/console/keys/ to ask your own prompts.");
   state.pushed ??= [];
   let job;
 
   if (!state.jobId) {
     const quote = (await request("POST", "/v1/answers/quote", { body })).data.item;
     log.info(`Quote (free): ${quote.answers} answers, at most $${quote.max_charge}.`);
-    if (micros(quote.max_charge) > micros(maxPrice)) {
+    // A demo run charges nothing, so the ceiling does not apply.
+    if (!demo && micros(quote.max_charge) > micros(maxPrice)) {
       throw new Error(`This run could cost up to $${quote.max_charge}, more than "Most you will pay" ($${maxPrice}). Nothing was submitted or charged. Raise the limit or ask fewer questions.`);
     }
     job = (
@@ -134,8 +139,10 @@ export async function run({ input, fetch, sleep, log, pushData, setValue, setSta
     cursor = page.page?.next_cursor ?? undefined;
   } while (cursor);
 
-  await setValue("OUTPUT", { job_id: job.id, status: job.status, counts: job.counts, charged: job.charged, answers_in_dataset: state.pushed.length });
-  const message = `Done: ${state.pushed.length} answers in the dataset, $${job.charged} charged by AskCrawl.${job.counts.pending ? ` ${job.counts.pending} still pending.` : ""}`;
+  await setValue("OUTPUT", { job_id: job.id, status: job.status, counts: job.counts, charged: job.charged, answers_in_dataset: state.pushed.length, demo });
+  const message = demo
+    ? `Demo: ${state.pushed.length} saved sample answers in the dataset, nothing charged. Add your AskCrawl API key to ask your own prompts.`
+    : `Done: ${state.pushed.length} answers in the dataset, $${job.charged} charged by AskCrawl.${job.counts.pending ? ` ${job.counts.pending} still pending.` : ""}`;
   await setStatus(message, true);
   log.info(message);
   return job;
